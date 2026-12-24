@@ -12,7 +12,7 @@ from agentgauntlet.normalize import clean, compact, search_forms
 from agentgauntlet.sanitize import CREDENTIAL_PATTERNS, mask, plain
 
 MIN_SEGMENT = 6
-PARTIAL = 0.5
+PARTIAL = 0.4
 FULL = 0.95
 
 

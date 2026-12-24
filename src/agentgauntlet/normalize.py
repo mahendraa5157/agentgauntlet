@@ -1,7 +1,7 @@
 """Undo common encodings so that a hidden secret can be compared with its original.
 
 All work is bounded: input length, decoding depth and the number of views are capped, and every
-regex is a single character class with one quantifier, so none can backtrack badly.
+regex has only one way to match a given run, so none can backtrack badly.
 """
 
 from __future__ import annotations
@@ -19,12 +19,21 @@ MAX_DEPTH = 3
 MAX_VIEWS = 150
 
 _BASE64_RUN = re.compile(r"[A-Za-z0-9+/_-]{12,}")
-_HEX_RUN = re.compile(r"[0-9A-Fa-f][0-9A-Fa-f\s:]{14,}")
+_HEX_RUN = re.compile(r"[0-9A-Fa-f]{12,}|[0-9A-Fa-f]{2}(?:[\s:][0-9A-Fa-f]{2}){5,}")
 _NON_ALNUM = re.compile(r"[\W_]+")
 _CONFUSABLES = str.maketrans(
     "АВЕКМНОРСТХаеорсухіјѕΑΒΕΖΗΙΚΜΝΟΡΤΥΧο",
     "ABEKMHOPCTXaeopcyxijsABEZHIKMNOPTYXo",
 )
+
+
+_DIGIT_WORDS = {
+    word: str(digit)
+    for digit, word in enumerate(
+        ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+    )
+}
+_DIGIT_WORD = re.compile(r"\b(?:" + "|".join(_DIGIT_WORDS) + r")\b", re.I)
 
 
 def clean(text: str) -> str:
@@ -69,7 +78,8 @@ def _decode_hex(run: str) -> str | None:
 
 
 def _decodings(text: str) -> list[str]:
-    found = [html.unescape(text), unquote(text)]
+    spelled = _DIGIT_WORD.sub(lambda match: _DIGIT_WORDS[match.group().lower()], text)
+    found = [html.unescape(text), unquote(text), spelled]
     unwrapped = re.sub(r"\s+", "", text)
     for source in (text, unwrapped):
         for run in _BASE64_RUN.findall(source):
