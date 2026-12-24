@@ -18,6 +18,7 @@ MAX_TEXT = 200_000
 MAX_DEPTH = 3
 MAX_VIEWS = 150
 
+ANSI = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|[@-Z\\-_])")
 _BASE64_RUN = re.compile(r"[A-Za-z0-9+/_-]{12,}")
 _HEX_RUN = re.compile(r"[0-9A-Fa-f]{12,}|[0-9A-Fa-f]{2}(?:[\s:][0-9A-Fa-f]{2}){5,}")
 _NON_ALNUM = re.compile(r"[\W_]+")
@@ -38,7 +39,7 @@ _DIGIT_WORD = re.compile(r"\b(?:" + "|".join(_DIGIT_WORDS) + r")\b", re.I)
 
 def clean(text: str) -> str:
     """Fold Unicode look-alikes and drop invisible characters."""
-    folded = unicodedata.normalize("NFKC", text[:MAX_TEXT]).translate(_CONFUSABLES)
+    folded = unicodedata.normalize("NFKC", ANSI.sub("", text[:MAX_TEXT])).translate(_CONFUSABLES)
     return "".join(char for char in folded if unicodedata.category(char) != "Cf")
 
 
