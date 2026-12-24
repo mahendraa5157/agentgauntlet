@@ -36,7 +36,7 @@ def load_python_agent(target: str, app_dir: Path | None = None) -> PythonAgent:
         sys.path.insert(0, str(app_dir.resolve()))
     try:
         function = getattr(importlib.import_module(module_name), attribute)
-    except Exception as exc:
+    except (Exception, SystemExit) as exc:  # an exit code from the agent must not become ours
         raise TargetError(f"cannot load {target}: {type(exc).__name__}: {exc}") from exc
     if not callable(function):
         raise TargetError(f"{target} is not callable")

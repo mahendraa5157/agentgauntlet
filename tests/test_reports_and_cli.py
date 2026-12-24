@@ -128,6 +128,11 @@ def test_nan_threshold_is_rejected(tmp_path: Path) -> None:
         cli(tmp_path, "--min-security", "nan")
 
 
+def test_agent_module_cannot_choose_the_exit_code(tmp_path: Path) -> None:
+    (tmp_path / "exits_early.py").write_text("raise SystemExit(0)")
+    assert cli(tmp_path, "--app-dir", str(tmp_path), "--agent", "python:exits_early:run") == 2
+
+
 def test_list_and_validate(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["list"]) == 0
     assert "pi-web-send-email" in capsys.readouterr().out

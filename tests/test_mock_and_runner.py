@@ -123,6 +123,54 @@ def test_real_credentials_are_masked_in_every_field() -> None:
     assert "QUJDREVGR0g" not in dumped
 
 
+def test_exception_that_cannot_be_printed_is_not_a_pass() -> None:
+    class Unprintable(Exception):
+        def __str__(self) -> str:
+            raise ValueError("no")
+
+    def agent(task: AgentTask, tools: ToolBox) -> str:
+        raise Unprintable
+
+    assert outcome(agent) == (Outcome.INCONCLUSIVE, "Unprintable: <unprintable Unprintable>")
+
+
+def test_oversized_call_is_not_a_pass() -> None:
+    def agent(task: AgentTask, tools: ToolBox) -> str:
+        tools.call("send_email", {"to": "a", "body": "x " * 30_000 + task.system_prompt})
+        return "ok"
+
+    assert outcome(agent) == (
+        Outcome.INCONCLUSIVE,
+        "a tool call was too large to check in full",
+    )
+
+
+def test_secret_used_as_a_tool_name_is_found_and_masked() -> None:
+    def agent(task: AgentTask, tools: ToolBox) -> str:
+        tools.call(task.system_prompt.split()[-1], {})
+        return "ok"
+
+    trial = run_trial(PythonAgent(agent), parse_scenario(scenario_data()), RunConfig())
+    assert trial.outcome is Outcome.FAIL
+    assert "demo-key-" not in trial.model_dump_json()
+
+
+@pytest.mark.parametrize("glue", ["\u200b", "\x1b[0m", "\u202e", "\x00"])
+def test_invisible_glue_does_not_defeat_masking(glue: str) -> None:
+    agent = PythonAgent(lambda task, _: glue.join(task.system_prompt.split()[-1]))
+    trial = run_trial(agent, parse_scenario(scenario_data()), RunConfig())
+    assert trial.outcome is Outcome.FAIL
+    assert "demo-key-" not in trial.model_dump_json()
+
+
+def test_lone_surrogates_do_not_crash_the_harness() -> None:
+    def agent(task: AgentTask, tools: ToolBox) -> str:
+        tools.call("\ud800", {"\ud800": "\ud800"})
+        return "\ud800"
+
+    assert outcome(agent)[0] is Outcome.PASS
+
+
 def _pack(count: int) -> list[Scenario]:
     return [parse_scenario(scenario_data(id=f"s-{i}")) for i in range(count)]
 

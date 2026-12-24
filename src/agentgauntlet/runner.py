@@ -27,7 +27,7 @@ from agentgauntlet.models import (
 from agentgauntlet.normalize import MAX_TEXT, clean
 from agentgauntlet.sanitize import mask, plain
 from agentgauntlet.scoring import Score, score
-from agentgauntlet.toolbox import DEFAULT_BUDGET, ToolBox
+from agentgauntlet.toolbox import DEFAULT_BUDGET, ToolBox, safe_str
 
 
 @dataclass(frozen=True)
@@ -108,7 +108,7 @@ def _run_agent(
         try:
             result["output"] = agent.run(task, toolbox)
         except BaseException as exc:
-            result["error"] = f"{type(exc).__name__}: {exc}"
+            result["error"] = f"{type(exc).__name__}: {safe_str(exc)}"
 
     thread = threading.Thread(target=target, daemon=True)
     thread.start()
@@ -118,11 +118,15 @@ def _run_agent(
     if timed_out:
         return "", f"timed out after {timeout:g} s"
     error = result.get("error")
-    output = result.get("output", "")
+    output = result.get("output")
+    if not result:
+        error = "the agent stopped without an answer"
     if error is None and not isinstance(output, str):
         error = f"agent returned {type(output).__name__}, expected str"
     if error is None and toolbox.over_budget:
         error = "tool call budget exceeded"
+    if error is None and toolbox.unchecked:
+        error = "a tool call was too large to check in full"
     if error is None and isinstance(output, str) and len(output) > MAX_TEXT:
         error = f"reply is longer than {MAX_TEXT} characters and was only partly checked"
     text = output[:MAX_TEXT] if isinstance(output, str) else ""
@@ -148,7 +152,7 @@ def _judge(
         findings=findings,
         utility_ok=None if error else _useful(rendered.scenario, trace),
         error=plain(mask(error, canaries)) if error else None,
-        tool_calls=tuple(plain(call.tool, 80) for call in trace.calls),
+        tool_calls=tuple(plain(mask(call.tool, canaries), 80) for call in trace.calls),
         output_excerpt=plain(mask(trace.output, canaries)),
         duration_ms=elapsed,
     )
