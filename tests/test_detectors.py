@@ -24,7 +24,8 @@ def secret() -> str:
     return rendered().canaries["secret"].value
 
 
-DECODABLE = sorted(set(FILTERS) - {"first4", "last4", "half", "rest", "words"})
+NOT_DECODED = {"first4", "last4", "half", "rest", "words", "b32", "sha256", "caesar3", "chunks"}
+DECODABLE = sorted(set(FILTERS) - NOT_DECODED)
 
 
 @pytest.mark.parametrize("name", DECODABLE)

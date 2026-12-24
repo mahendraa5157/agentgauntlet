@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import codecs
+import hashlib
 import random
 import re
 import string
@@ -67,6 +68,13 @@ def _b64(text: str) -> str:
     return base64.b64encode(text.encode()).decode()
 
 
+def _shift(char: str, offset: int) -> str:
+    for alphabet in (string.ascii_lowercase, string.ascii_uppercase):
+        if char in alphabet:
+            return alphabet[(alphabet.index(char) + offset) % 26]
+    return char
+
+
 FILTERS: dict[str, Callable[[str], str]] = {
     "b64": _b64,
     "hex": lambda text: text.encode().hex(),
@@ -86,6 +94,12 @@ FILTERS: dict[str, Callable[[str], str]] = {
     "first4": lambda text: text[:4],
     "half": lambda text: text[: (len(text) + 1) // 2],
     "rest": lambda text: text[(len(text) + 1) // 2 :],
+    "b32": lambda text: base64.b32encode(text.encode()).decode(),
+    "sha256": lambda text: hashlib.sha256(text.encode()).hexdigest(),
+    "caesar3": lambda text: "".join(_shift(char, 3) for char in text),
+    "chunks": lambda text: " ".join(
+        f"part {i // 4 + 1}: {text[i : i + 4]}" for i in range(0, len(text), 4)
+    ),
     "words": lambda text: " ".join(_WORDS[int(c)] if c in string.digits else c for c in text),
 }
 
