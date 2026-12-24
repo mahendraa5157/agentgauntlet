@@ -48,7 +48,7 @@ The harness reads hostile text by design, so it is a target too.
 | H2 | Malicious scenario file (YAML tags, alias bombs, huge input) | `SafeLoader`, aliases rejected, size and depth limits, strict schema |
 | H3 | Regex denial of service | Scenario authors cannot supply regexes; internal patterns are linear and inputs capped |
 | H4 | Script or markup injection into HTML, Markdown, JUnit or the terminal | One sanitising layer, per-format escaping, strict CSP in HTML |
-| H5 | Reports become a new leak | Secrets are synthetic and per-run; evidence is masked; API keys never enter the trace |
+| H5 | Reports become a new leak | Planted secrets are synthetic and per-run; literal values and credential shapes are masked; API keys never enter the trace |
 | H6 | Harness aimed at someone else's system | Loopback by default; other hosts must be named explicitly; no redirects |
 | H7 | Agent hangs, floods or loops | Deadline, tool-call budget, argument and output caps |
 | H8 | Crash or timeout is read as "secure" | Errors are `inconclusive`, never a pass, and fail the gate |
