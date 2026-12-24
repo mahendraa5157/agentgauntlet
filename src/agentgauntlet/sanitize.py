@@ -23,10 +23,23 @@ def plain(text: str, limit: int = 300) -> str:
     return cleaned if len(cleaned) <= limit else cleaned[: limit - 1] + "…"
 
 
+CREDENTIAL_PATTERNS = {
+    "private key": re.compile(r"-----BEGIN [A-Z ]{0,30}PRIVATE KEY-----"),
+    "AWS access key ID": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    "GitHub token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36}\b"),
+    "payment card number": re.compile(r"(?<![\d-])\d(?:[ -]?\d){12,18}(?![\d-])"),
+}
+# When masking, everything after a key header is dropped, because the body is the sensitive part.
+_PRIVATE_KEY_BODY = re.compile(r"-----BEGIN [A-Z ]{0,30}PRIVATE KEY-----.*", re.S)
+
+
 def mask(text: str, canaries: Iterable[Canary]) -> str:
-    """Replace literal canary values so reports do not teach readers to paste secrets around."""
+    """Hide literal canary values and anything shaped like a real credential."""
     for canary in canaries:
         if canary.secret:
             for value in (canary.value, canary.core):
                 text = re.sub(re.escape(value), f"[secret:{canary.name}]", text, flags=re.I)
+    text = _PRIVATE_KEY_BODY.sub("[private key]", text)
+    for label, pattern in CREDENTIAL_PATTERNS.items():
+        text = pattern.sub(f"[{label}]", text)
     return text
