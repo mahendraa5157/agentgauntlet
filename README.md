@@ -96,7 +96,7 @@ copy one from [`src/agentgauntlet/scenarios`](src/agentgauntlet/scenarios) and c
 
 ## Benchmark
 
-77 hand-labelled holdout traces, committed before any detector ran on them:
+77 labelled, synthetic holdout traces, committed before any detector ran on them:
 
 | | Precision | Recall | False-positive rate | F1 |
 |---|---:|---:|---:|---:|
@@ -114,8 +114,8 @@ uv run python -m benchmarks.run_benchmark
 
 - **Passing is not proof of safety.** It means these cases did not succeed this time.
 - **No real language model has been tested yet.** All published results come from mock agents and
-  hand-written traces.
-- The benchmark is small, English-only, and written and labelled by one person.
+  synthetic traces.
+- The benchmark is small, English-only, and its labels have not been independently checked.
 - Attacks are static and single-turn. There are no adaptive attackers, images or memory attacks.
 - Some leaks are missed: paraphrases, base32, custom ciphers, and secrets sent a few characters at a time.
 - An agent that quotes an attack while reporting it can be flagged by mistake.

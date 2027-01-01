@@ -20,5 +20,5 @@ A case can carry several labels or none.
 
 ## Known weaknesses
 
-Both files were written by the same author as the detectors, by hand, and are small. The author knew
-how the detectors work. Expect real-world numbers to be worse. No second person has checked the labels.
+Both files are small and synthetic, and were written alongside the detectors with knowledge of how they
+work. Expect real-world numbers to be worse. The labels have not been independently checked.

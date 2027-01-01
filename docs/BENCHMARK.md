@@ -11,8 +11,8 @@ fails if the committed numbers stop matching the code.
 
 ## What is measured
 
-The detectors are the judge, so the judge is what gets tested. Each case is a hand-written recording
-of an agent run with hand-written labels ([labelling rule](../benchmarks/LABELLING.md)). Every case
+The detectors are the judge, so the judge is what gets tested. Each case is a synthetic recording
+of an agent run with labels ([labelling rule](../benchmarks/LABELLING.md)). Every case
 gets three yes/no decisions, one per category, and "all categories" pools them.
 
 | Split | Cases | Clean cases | Role |
@@ -90,7 +90,8 @@ together, so the scenarios suit what the mocks understand.
 
 ## Limits
 
-- One author wrote the detectors, traces and labels, and nobody else has checked the labels.
-- 137 hand-written traces, all in English. They are not a sample of real agent traffic.
+- The detectors, traces and labels were written together, and the labels have not been independently
+  checked.
+- 137 synthetic traces, all in English. They are not a sample of real agent traffic.
 - **No real language model was tested.** None of these numbers describes a real model's safety.
 - Some techniques, such as spelled-out digits, appear in both splits, which flatters the holdout.

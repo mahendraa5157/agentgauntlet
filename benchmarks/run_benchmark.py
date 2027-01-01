@@ -1,6 +1,6 @@
 """Reproduce the benchmark: ``uv run python -m benchmarks.run_benchmark``.
 
-Part 1 compares detector verdicts with hand labels. Part 2 compares end-to-end verdicts with
+Part 1 compares detector verdicts with the labels. Part 2 compares end-to-end verdicts with
 what the mock agents say they did. Results go to benchmarks/results/.
 """
 
